@@ -339,7 +339,7 @@ button, input, select, textarea { font-family: "IBM Plex Mono", "DejaVu Sans Mon
 /* Shared runtime Settings shell: pages keep the same left-side navigation at all widths. */
 #settings-modal { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; color: var(--ink); }
 #settings-modal::backdrop { background: transparent; }
-.settings-content { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto auto; width: min(760px, calc(100% - 32px)); height: min(524px, calc(100dvh - 32px)); box-sizing: border-box; }
+.settings-content { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto auto; width: min(1200px, calc(100% - 48px)); height: min(800px, calc(100dvh - 48px)); max-height: calc(100dvh - 48px); box-sizing: border-box; }
 .settings-scope { color: var(--muted); font-size: 12px; line-height: 1.5; }
 .settings-layout { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 20px; min-height: 0; margin-top: 20px; }
 #settings-tabs { display: flex; flex-direction: column; gap: 6px; border-right: 1px solid var(--line); padding-right: 12px; }
@@ -353,7 +353,8 @@ button, input, select, textarea { font-family: "IBM Plex Mono", "DejaVu Sans Mon
 .account-provision-form label { display: grid; gap: 5px; min-width: 0; color: var(--muted); font-size: 12px; }
 .account-provision-form input, .account-provision-form select, .account-table select { min-width: 0; max-width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 5px; color: var(--ink); background: var(--paper); }
 .account-table-wrap { max-width: 100%; overflow: auto; }
-.account-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.account-table-wrap { max-width: 100%; overflow: auto; container: accounts / inline-size; }
+.account-table { width: 100%; min-width: 920px; border-collapse: collapse; font-size: 12px; }
 .account-table th, .account-table td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 .account-table th { color: var(--muted); font-weight: 600; white-space: nowrap; }
 .account-table td small { display: block; max-width: 210px; margin-top: 4px; color: var(--muted); overflow-wrap: anywhere; }
@@ -366,6 +367,25 @@ button, input, select, textarea { font-family: "IBM Plex Mono", "DejaVu Sans Mon
 .account-row-actions .control-button, .account-table .control-button { padding: 6px 8px; font-size: 11px; }
 .account-row-actions button:disabled, .account-provision-form button:disabled { cursor: not-allowed; opacity: .55; }
 .account-more { margin-top: 10px; }
+@container accounts (max-width: 900px) {
+  .account-table { display: block; min-width: 0; }
+  .account-table thead { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .account-table tbody { display: grid; gap: 10px; }
+  .account-table tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 6px; background: color-mix(in srgb, var(--panel) 72%, var(--paper)); }
+  .account-table td { display: grid; align-content: start; gap: 5px; min-width: 0; padding: 10px; border: 0; overflow-wrap: anywhere; }
+  .account-table td::before { content: attr(data-label); color: var(--muted); font-size: 10px; font-weight: 600; text-transform: uppercase; }
+  .account-table td:first-child, .account-table td:last-child { grid-column: 1 / -1; }
+  .account-table td small { max-width: none; }
+  .account-table .account-provider-id { max-width: none; overflow-wrap: anywhere; word-break: break-word; }
+  .account-row-actions { min-width: 0; }
+}
+@container accounts (max-width: 680px) {
+  .account-table tr { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container accounts (max-width: 420px) {
+  .account-table tr { grid-template-columns: minmax(0, 1fr); }
+  .account-table td:first-child, .account-table td:last-child { grid-column: auto; }
+}
 .settings-field { margin-bottom: 22px; }
 .settings-field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 8px; }
 .settings-field input { width: 110px; max-width: 100%; box-sizing: border-box; padding: 9px; border: 1px solid var(--line); border-radius: 5px; color: var(--ink); background: var(--paper); }

@@ -252,6 +252,24 @@ def test_storage_write_failure_preserves_applied_preferences(page, application):
     expect(page.get_by_label("Transcript display count", exact=True)).to_have_value("3")
 
 
+def test_admin_settings_users_fit_expanded_desktop_dialog(page, application):
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.context.add_cookies([{
+        "name": "__Host-aslt_session", "value": "browser-admin", "url": application[0],
+        "secure": True, "httpOnly": True,
+    }])
+    page.goto(application[0] + "/")
+    open_settings(page)
+    page.get_by_role("tab", name="Users", exact=True).click()
+
+    dialog = page.locator(".settings-content")
+    bounds = dialog.bounding_box()
+    assert bounds["width"] >= 1150
+    assert bounds["height"] >= 750
+    assert dialog.evaluate("el => el.scrollWidth <= el.clientWidth")
+    assert page.locator(".account-table-wrap").evaluate("el => el.scrollWidth <= el.clientWidth")
+
+
 def test_admin_users_provisions_changes_access_and_revokes_sessions(page, application):
     page.set_viewport_size({"width": 375, "height": 850})
     page.context.add_cookies([{
@@ -266,7 +284,9 @@ def test_admin_users_provisions_changes_access_and_revokes_sessions(page, applic
     users = page.locator(".account-table tbody tr")
     expect(users).to_have_count(5)
     assert page.locator(".settings-content").evaluate("el => el.scrollWidth <= el.clientWidth")
-    assert page.locator(".account-table-wrap").evaluate("el => el.scrollWidth > el.clientWidth")
+    assert page.locator(".account-table-wrap").evaluate("el => el.scrollWidth <= el.clientWidth")
+    expect(users.first.locator('td[data-label="Identity"]')).to_be_visible()
+    expect(users.first.locator('td[data-label="Actions"]')).to_be_visible()
 
     form = page.get_by_role("form", name="Provision OIDC identity")
     form.get_by_label("OIDC subject").fill("future-browser-user")
@@ -302,6 +322,25 @@ def test_admin_users_provisions_changes_access_and_revokes_sessions(page, applic
     page.reload()
     open_settings(page)
     expect(page.get_by_role("tab", name="Users", exact=True)).to_have_count(0)
+
+
+def test_admin_account_rows_reflow_at_laptop_settings_width(page, application):
+    page.set_viewport_size({"width": 992, "height": 700})
+    page.context.add_cookies([{
+        "name": "__Host-aslt_session", "value": "browser-admin", "url": application[0],
+        "secure": True, "httpOnly": True,
+    }])
+    page.goto(application[0] + "/")
+    open_settings(page)
+    page.get_by_role("tab", name="Users", exact=True).click()
+
+    table_wrap = page.locator(".account-table-wrap")
+    assert table_wrap.evaluate("el => el.clientWidth < 920")
+    assert table_wrap.evaluate("el => el.scrollWidth <= el.clientWidth")
+    expect(page.locator('.account-table td[data-label="Actions"]').first).to_be_visible()
+    if directory := os.environ.get("ASLT_SETTINGS_SCREENSHOTS"):
+        Path(directory).mkdir(parents=True, exist_ok=True)
+        page.screenshot(path=str(Path(directory) / "settings-users-laptop.png"))
 
 
 def test_admin_users_can_review_and_revoke_personal_tokens(page, application):
@@ -446,9 +485,18 @@ def test_openapi_console_is_authenticated_and_uses_bundled_assets(page, applicat
     }])
     page.goto(origin + "/docs")
     expect(page.locator("#swagger-ui")).to_be_visible()
+    expect(page.get_by_role("heading", name="API Reference", exact=True)).to_be_visible()
+    expect(page.locator("#swagger-ui .topbar")).to_be_hidden()
+    assert page.locator(".api-header img").evaluate("el => el.complete && el.naturalWidth > 0")
     expect(page.locator(".swagger-ui .scheme-container")).to_be_visible()
+    assert page.locator(".swagger-ui .info .title small").evaluate_all(
+        "elements => elements.every(el => getComputedStyle(el).color !== 'rgb(255, 255, 255)')"
+    )
     expect(page.get_by_role("button", name="Authorize", exact=True)).to_be_visible()
     assert page.locator("script[src^='/static/swagger-ui/']").count() == 2
+    if directory := os.environ.get("ASLT_OPENAPI_SCREENSHOTS"):
+        Path(directory).mkdir(parents=True, exist_ok=True)
+        page.screenshot(path=str(Path(directory) / "openapi-console.png"), full_page=True)
 
 
 def test_swagger_authorize_uses_personal_token_for_permitted_read(page, application):

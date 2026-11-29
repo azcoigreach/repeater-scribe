@@ -16,6 +16,11 @@
     if (className) element.className = className;
     return element;
   }
+  function cell(label, text = '') {
+    const element = node('td', text);
+    element.dataset.label = label;
+    return element;
+  }
 
   async function request(url, options = {}) {
     const headers = new Headers(options.headers || {});
@@ -57,11 +62,11 @@
     for (const account of accounts) {
       const row = document.createElement('tr');
       const identity = displayName(account);
-      const identityCell = document.createElement('td');
+      const identityCell = cell('Identity');
       identityCell.append(node('strong', identity), node('small', account.email || account.preferred_username || ''));
       identityCell.append(node('small', `${account.issuer} / ${account.subject}`, 'account-provider-id'));
 
-      const roleCell = document.createElement('td');
+      const roleCell = cell('Role');
       const roleSelect = document.createElement('select');
       roleSelect.setAttribute('aria-label', `Role for ${identity}`);
       for (const [value, label] of [['viewer', 'Viewer'], ['user', 'User'], ['admin', 'Admin']]) {
@@ -81,14 +86,14 @@
         await mutate(account, { role: roleSelect.value }, `Role updated for ${identity}.`);
       }, busyAccounts.has(account.id)));
 
-      const stateCell = document.createElement('td');
+      const stateCell = cell('Access');
       stateCell.append(node('strong', !account.enabled ? 'Disabled' : account.provisioned_pending ? 'Provisioned' : 'Enabled'));
       if (account.provisioned_pending) stateCell.append(node('small', 'No successful sign-in yet'));
 
-      const firstSignIn = node('td', date(account.first_sign_in_at));
-      const lastSignIn = node('td', date(account.last_sign_in_at));
-      const sessions = node('td', String(account.active_session_count));
-      const tokenCell = document.createElement('td');
+      const firstSignIn = cell('First sign-in', date(account.first_sign_in_at));
+      const lastSignIn = cell('Last sign-in', date(account.last_sign_in_at));
+      const sessions = cell('Sessions', String(account.active_session_count));
+      const tokenCell = cell('API tokens');
       tokenCell.append(node('small', `${account.active_personal_token_count || 0} active / ${account.personal_token_count || 0} total`));
       const manageTokens = actionButton('Review tokens', async () => {
         manageTokens.disabled = true;
@@ -138,7 +143,7 @@
       }, busyAccounts.has(account.id));
       tokenCell.append(manageTokens);
 
-      const actionsCell = document.createElement('td');
+      const actionsCell = cell('Actions');
       const actions = node('div', '', 'account-row-actions');
       actions.append(actionButton(account.enabled ? 'Disable account' : 'Re-enable account', async () => {
         const enabled = !account.enabled;
