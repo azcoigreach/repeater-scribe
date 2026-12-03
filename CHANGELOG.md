@@ -16,6 +16,10 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
+- Expand Settings and reflow account-management rows for readable access on
+  desktop and phone widths (#56).
+- Improve API Console contrast and typography, and remove the broken duplicate
+  Swagger logo (#56).
 - Preserve saved dashboard panel visibility and placement when returning from
   another workspace (#58).
 - Sign-out no longer follows the identity provider redirect in the background

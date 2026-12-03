@@ -96,7 +96,10 @@ def test_closed_panel_stays_closed_after_workspace_navigation(page, application,
     page.get_by_role("link", name="Dashboard", exact=True).click()
 
     dashboard_script = page.locator('script[src*="dashboard.js"]').get_attribute("src")
-    assert "0.10.0-ui-3" in dashboard_script
+    dashboard_style = page.locator('link[href*="dashboard.css"]').get_attribute("href")
+    assert parse_qs(urlparse(dashboard_script).query)["v"] == parse_qs(
+        urlparse(dashboard_style).query
+    )["v"]
     assert page.evaluate("typeof syncWindowMenuCheckboxes") == "function"
     assert not page_errors, page_errors
     restored = page.evaluate("JSON.parse(localStorage.getItem('dashboard-dock-state'))")
